@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Cumpleaños 🎉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-night: #0B0E23;
+    --bg-night-2: #141A3A;
+    --gold: #FFC857;
+    --pink: #FF6B9D;
+    --teal: #4ECDC4;
+    --violet: #A78BFA;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    background: radial-gradient(ellipse at 50% 20%, var(--bg-night-2), var(--bg-night) 70%);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* ============ HERO: FUEGOS ARTIFICIALES ============ */
+  #hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #fireworksCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1.5px 1.5px at 85% 15%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.35), transparent),
+      radial-gradient(1.5px 1.5px at 10% 65%, rgba(255,255,255,0.45), transparent),
+      radial-gradient(1px 1px at 55% 10%, rgba(255,255,255,0.4), transparent);
+    background-size: 100% 100%;
+    opacity: 0.8;
+  }
+
+  /* ============ TÍTULO DINÁMICO (letra por letra, siempre legible) ============ */
+  #titleReveal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 15;
+    transform: translate(-50%, -50%);
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    color: #FFFFFF;
+    text-align: center;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    font-size: clamp(2.1rem, 8vw, 5.5rem);
+    max-width: 92vw;
+    white-space: normal;
+    pointer-events: none;
+    text-shadow:
+      0 0 10px rgba(255, 255, 255, 0.85),
+      0 0 26px rgba(255, 200, 87, 0.75),
+      0 0 55px rgba(255, 107, 157, 0.55);
+  }
+
+  .letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(46px) scale(0.4) rotate(-12deg);
+  }
+  #titleReveal.visible .letter {
+    animation: letterIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  .letter-inner {
+    display: inline-block;
+  }
+  #titleReveal.visible .letter .letter-inner {
+    animation: letterFloat 3s ease-in-out infinite, glowPulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes letterIn {
+    to { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
+  @keyframes letterFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+  }
+  @keyframes glowPulse {
+    0%, 100% {
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.85),
+        0 0 26px rgba(255, 200, 87, 0.75),
+        0 0 55px rgba(255, 107, 157, 0.55);
+    }
+    50% {
+      text-shadow:
+        0 0 16px rgba(255, 255, 255, 1),
+        0 0 42px rgba(255, 200, 87, 0.95),
+        0 0 78px rgba(255, 107, 157, 0.8);
+    }
+  }
+
+  /* ============ GLOBOS ============ */
+  .balloon-wrap {
+    position: absolute;
+    bottom: -220px;
+    width: 90px;
+    height: 220px;
+    opacity: 0;
+    animation: rise linear forwards, sway ease-in-out infinite;
+    animation-duration: 10s, 3.4s;
+    pointer-events: none;
+  }
+
+  .balloon-body {
+    position: absolute;
+    top: 0;
+    left: 15px;
+    width: 60px;
+    height: 74px;
+    border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
+    box-shadow:
+      inset -8px -10px 14px rgba(0,0,0,0.18),
+      inset 6px 8px 12px rgba(255,255,255,0.25),
+      0 10px 18px rgba(0,0,0,0.3);
+  }
+
+  .balloon-glare {
+    position: absolute;
+    top: 14px;
+    left: 26px;
+    width: 14px;
+    height: 20px;
+    background: rgba(255,255,255,0.55);
+    border-radius: 50%;
+    filter: blur(1.5px);
+    transform: rotate(-18deg);
+  }
+
+  .balloon-knot {
+    position: absolute;
+    top: 72px;
+    left: 42px;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--knot-color, #ccc);
+  }
+
+  .balloon-string {
+    position: absolute;
+    top: 79px;
+    left: 45px;
+    width: 2px;
+    height: 140px;
+    background: rgba(255,255,255,0.28);
+    transform-origin: top center;
+    animation: stringSway 2.6s ease-in-out infinite;
+  }
+
+  @keyframes rise {
+    0%   { opacity: 0; transform: translateY(0); }
+    6%   { opacity: 0.95; }
+    100% { opacity: 0.9; transform: translateY(-135vh); }
+  }
+  @keyframes sway {
+    0%, 100% { margin-left: 0px; }
+    50% { margin-left: 34px; }
+  }
+  @keyframes stringSway {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+
+  /* ============ GORRITOS DE FIESTA ============ */
+  .hat {
+    position: absolute;
+    width: 46px;
+    height: 62px;
+    opacity: 0;
+    animation: popIn 0.6s ease-out forwards;
+    transform-origin: bottom center;
+  }
+
+  .hat-cone {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 23px solid transparent;
+    border-right: 23px solid transparent;
+    border-bottom: 58px solid var(--hat-color, #FF6B9D);
+    filter: drop-shadow(2px 4px 3px rgba(0,0,0,0.35));
+  }
+
+  .hat-stripes {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 23px solid transparent;
+    border-right: 23px solid transparent;
+    border-bottom: 58px solid transparent;
+    background: repeating-linear-gradient(
+      100deg,
+      rgba(255,255,255,0.35) 0px,
+      rgba(255,255,255,0.35) 4px,
+      transparent 4px,
+      transparent 12px
+    );
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  }
+
+  .hat-pompom {
+    position: absolute;
+    top: -10px;
+    left: 13px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 30%, #fff, var(--pompom-color, var(--gold)) 55%, var(--pompom-color, var(--gold)) 100%);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  .hat-band {
+    position: absolute;
+    bottom: 4px;
+    left: -4px;
+    width: 54px;
+    height: 6px;
+    background: linear-gradient(90deg, var(--gold), #fff3, var(--gold));
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  @keyframes popIn {
+    0%   { opacity: 0; transform: scale(0) rotate(var(--rot, 0deg)); }
+    70%  { opacity: 1; transform: scale(1.15) rotate(var(--rot, 0deg)); }
+    100% { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
+  }
+
+  /* Texto oculto para lectores de pantalla mientras se dibuja con canvas */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+  }
+
+  #nextButton {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+    color: #FFFFFF;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    opacity: 0;
+    animation: fadeInHint 1s ease forwards 5.8s;
+    transition: background 0.2s, transform 0.2s;
+  }
+  #nextButton:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateX(-50%) translateY(-2px);
+  }
+  #nextButton .chevron {
+    display: inline-block;
+    animation: bounceDown 1.6s ease-in-out infinite;
+  }
+  @keyframes bounceDown {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  @keyframes fadeInHint { to { opacity: 1; } }
+
+  /* ============ SIGUIENTE SECCIÓN: MENSAJE PERSONALIZADO ============ */
+  #next-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 90px 24px;
+    background: var(--bg-night);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #next-section::before,
+  #next-section::after {
+    content: '';
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  #next-section::before {
+    background: var(--pink);
+    top: -120px;
+    left: -100px;
+  }
+  #next-section::after {
+    background: var(--violet);
+    bottom: -140px;
+    right: -100px;
+  }
+
+  .message-card {
+    position: relative;
+    max-width: 640px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .message-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .confetti-row {
+    font-size: 28px;
+    letter-spacing: 10px;
+    margin-bottom: 22px;
+  }
+
+  .message-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: var(--white);
+    margin-bottom: 22px;
+    text-shadow: 0 0 24px rgba(255, 200, 87, 0.4);
+  }
+
+  .message-text {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: clamp(1rem, 2.1vw, 1.2rem);
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.8;
+    margin-bottom: 26px;
+  }
+
+  .message-text strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .message-signoff {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    color: var(--gold);
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<section id="hero">
+  <div class="stars"></div>
+  <canvas id="fireworksCanvas"></canvas>
+  <h1 id="titleReveal">Feliz Cumpleaños</h1>
+  <div id="balloonsLayer"></div>
+  <div id="hatsLayer"></div>
+  <button id="nextButton" type="button">Siguiente <span class="chevron">↓</span></button>
+</section>
+
+<section id="next-section">
+  <div class="message-card" id="messageCard">
+    <div class="confetti-row">🎈🎉🎂🎁🎈</div>
+    <h2 class="message-title">¡Feliz Cumpleaños, Alizze!</h2>
+    <p class="message-text">
+      Hoy es un día para celebrarte a ti. Que este nuevo año de vida esté lleno de
+      <strong>risas</strong>, sueños cumplidos y momentos que te saquen una sonrisa
+      cuando los recuerdes. Que la felicidad te acompañe en cada paso, la salud nunca
+      te falte, y que sigas brillando tal como lo haces siempre.
+    </p>
+    <p class="message-text">
+      Gracias por ser una persona tan especial. ¡Que lo disfrutes muchísimo, Alizze!
+    </p>
+    <p class="message-signoff">Con mucho cariño, en tu día 🎂✨</p>
+  </div>
+</section>
+
+<script>
+/* =====================================================
+   FUEGOS ARTIFICIALES QUE FORMAN "Feliz Cumpleaños"
+   ===================================================== */
+const canvas = document.getElementById('fireworksCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = ['#FFC857', '#FF6B9D', '#4ECDC4', '#A78BFA', '#FFFFFF'];
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- Partícula ---------- */
+class Particle {
+  constructor(x, y, color, opts = {}) {
+    this.x = x; this.y = y;
+    this.px = x; this.py = y; // posición anterior, para dibujar estela
+    this.color = color;
+    this.size = opts.size || rand(1.5, 3);
+    this.life = 1;
+    this.decay = opts.decay || rand(0.008, 0.02);
+    this.gravity = opts.gravity ?? 0.045;
+    this.vx = opts.vx ?? 0;
+    this.vy = opts.vy ?? 0;
+    this.mode = opts.mode || 'explode'; // 'explode' | 'converge' | 'rocket'
+    this.trail = opts.trail || false;
+    this.flicker = opts.flicker || false;
+    // Para modo converge (formar texto)
+    this.targetX = opts.targetX;
+    this.targetY = opts.targetY;
+    this.speed = opts.speed || rand(0.02, 0.05);
+    this.delay = opts.delay || 0;
+    this.onDone = opts.onDone || null;
+    this._done = false;
+  }
+
+  update() {
+    if (this.delay > 0) { this.delay--; return; }
+    this.px = this.x; this.py = this.y;
+
+    if (this.mode === 'explode') {
+      this.vy += this.gravity * 0.15;
+      this.vx *= 0.98;
+      this.vy *= 0.98;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life -= this.decay;
+    } else if (this.mode === 'rocket') {
+      this.vy += 0.01;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life -= 0.004;
+      if ((this.vy >= this.targetVy || this.y <= this.targetY) && !this._done) {
+        this._done = true;
+        if (this.onDone) this.onDone(this.x, this.y);
+        this.life = 0;
+      }
+    } else if (this.mode === 'converge') {
+      this.x += (this.targetX - this.x) * this.speed;
+      this.y += (this.targetY - this.y) * this.speed;
+      const dist = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+      if (dist < 1) this.life = Math.min(this.life, 1);
+    }
+  }
+
+  draw() {
+    if (this.delay > 0) return;
+    const alpha = this.flicker
+      ? Math.max(this.life, 0) * (0.55 + Math.random() * 0.45)
+      : Math.max(this.life, 0);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.shadowBlur = this.mode === 'converge' ? 6 : 10;
+    ctx.shadowColor = this.color;
+
+    if (this.trail && this.mode === 'explode') {
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = this.size;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(this.px, this.py);
+      ctx.lineTo(this.x, this.y);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+let particles = [];
+
+/* ---------- Cohete que sube y luego explota ---------- */
+function launchRocket(targetX, targetY, color) {
+  const startX = targetX + rand(-15, 15);
+  const rocket = new Particle(startX, H + 10, color, {
+    mode: 'rocket',
+    vx: rand(-0.3, 0.3),
+    vy: rand(-11, -13),
+    size: 2.2,
+    trail: false,
+    targetY: targetY,
+    targetVy: -1,
+    onDone: (x, y) => {
+      launchFirework(x, y, color);
+    },
+  });
+  // pequeñas chispas de la estela del cohete
+  rocket._sparkTimer = 0;
+  particles.push(rocket);
+}
+
+/* ---------- Explosión tipo "crisantemo" con estelas ---------- */
+function launchFirework(x, y, forcedColor) {
+  const color = forcedColor || COLORS[Math.floor(rand(0, COLORS.length))];
+  const secondaryColor = COLORS[Math.floor(rand(0, COLORS.length))];
+  const count = 70;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + rand(-0.05, 0.05);
+    const speed = rand(2, 6.2);
+    const useSecondary = Math.random() < 0.3;
+    particles.push(new Particle(x, y, useSecondary ? secondaryColor : color, {
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      mode: 'explode',
+      decay: rand(0.008, 0.016),
+      size: rand(1.6, 2.6),
+      trail: Math.random() < 0.55,
+      flicker: Math.random() < 0.3,
+    }));
+  }
+}
+
+/* ---------- Loop de animación ---------- */
+function animate() {
+  ctx.fillStyle = 'rgba(11, 14, 35, 0.22)';
+  ctx.fillRect(0, 0, W, H);
+
+  particles.forEach(p => { p.update(); p.draw(); });
+  particles = particles.filter(p => p.life > 0.02);
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ---------- Secuencia: varios cohetes ascendiendo y estallando, luego el texto ---------- */
+function randomRocketRound(n) {
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const tx = rand(W * 0.1, W * 0.9);
+      const ty = rand(H * 0.12, H * 0.52);
+      const color = COLORS[Math.floor(rand(0, COLORS.length))];
+      launchRocket(tx, ty, color);
+    }, i * 210);
+  }
+}
+
+randomRocketRound(5);
+setTimeout(() => randomRocketRound(5), 900);
+setTimeout(() => randomRocketRound(4), 1900);
+setTimeout(() => randomRocketRound(4), 2900);
+setTimeout(() => randomRocketRound(3), 3800);
+
+// Separa el título en letras individuales para animarlas una por una (entrada + flote + brillo)
+const titleReveal = document.getElementById('titleReveal');
+(function wrapLetters(el) {
+  const text = el.textContent;
+  el.textContent = '';
+  let i = 0;
+  for (const ch of text) {
+    const outer = document.createElement('span');
+    outer.className = 'letter';
+    outer.style.animationDelay = (i * 0.05) + 's';
+
+    const inner = document.createElement('span');
+    inner.className = 'letter-inner';
+    inner.textContent = ch === ' ' ? '\u00A0' : ch;
+    inner.style.animationDelay = `${i * 0.05 + 0.65}s, ${i * 0.09}s`;
+
+    outer.appendChild(inner);
+    el.appendChild(outer);
+    i++;
+  }
+})(titleReveal);
+
+// El título aparece letra por letra encima de los fuegos artificiales para que siempre se lea bien.
+setTimeout(() => {
+  titleReveal.classList.add('visible');
+}, 5400);
+
+// A partir de aquí los fuegos artificiales siguen ocurriendo de fondo, sin parar,
+// mucho más seguido para que el cielo se mantenga siempre animado.
+setTimeout(() => {
+  setInterval(() => {
+    const bursts = Math.random() < 0.35 ? 2 : 1;
+    for (let i = 0; i < bursts; i++) {
+      setTimeout(() => {
+        const tx = rand(W * 0.08, W * 0.92);
+        const ty = rand(H * 0.08, H * 0.45);
+        const color = COLORS[Math.floor(rand(0, COLORS.length))];
+        launchRocket(tx, ty, color);
+      }, i * 180);
+    }
+  }, rand(700, 1300));
+}, 5600);
+
+/* =====================================================
+   GLOBOS
+   ===================================================== */
+const balloonsLayer = document.getElementById('balloonsLayer');
+const balloonPalette = [
+  { fill: 'radial-gradient(circle at 32% 28%, #FF9EC1, #FF6B9D 55%, #E24E80 100%)', knot: '#E24E80' },
+  { fill: 'radial-gradient(circle at 32% 28%, #FFE29B, #FFC857 55%, #E6A62F 100%)', knot: '#E6A62F' },
+  { fill: 'radial-gradient(circle at 32% 28%, #A6F2EA, #4ECDC4 55%, #2FA79E 100%)', knot: '#2FA79E' },
+  { fill: 'radial-gradient(circle at 32% 28%, #D3C2FF, #A78BFA 55%, #7E5FE0 100%)', knot: '#7E5FE0' },
+];
+
+function spawnBalloon() {
+  const wrap = document.createElement('div');
+  wrap.className = 'balloon-wrap';
+  const palette = balloonPalette[Math.floor(rand(0, balloonPalette.length))];
+
+  const body = document.createElement('div');
+  body.className = 'balloon-body';
+  body.style.background = palette.fill;
+
+  const glare = document.createElement('div');
+  glare.className = 'balloon-glare';
+
+  const knot = document.createElement('div');
+  knot.className = 'balloon-knot';
+  knot.style.setProperty('--knot-color', palette.knot);
+
+  const string = document.createElement('div');
+  string.className = 'balloon-string';
+  string.style.animationDelay = rand(0, 1) + 's';
+
+  wrap.appendChild(body);
+  wrap.appendChild(glare);
+  wrap.appendChild(knot);
+  wrap.appendChild(string);
+
+  wrap.style.left = rand(2, 88) + '%';
+  const riseDuration = rand(9, 13);
+  const swayDuration = rand(2.8, 4.2);
+  wrap.style.animationDuration = `${riseDuration}s, ${swayDuration}s`;
+  wrap.style.animationDelay = `${rand(0, 1.2)}s, 0s`;
+
+  balloonsLayer.appendChild(wrap);
+  setTimeout(() => wrap.remove(), (riseDuration + 1.5) * 1000);
+}
+
+setTimeout(() => {
+  for (let i = 0; i < 9; i++) {
+    setTimeout(spawnBalloon, i * 450);
+  }
+  setInterval(() => spawnBalloon(), 2400);
+}, 4200);
+
+/* =====================================================
+   GORRITOS DE FIESTA (decoración en las esquinas)
+   ===================================================== */
+const hatsLayer = document.getElementById('hatsLayer');
+const hatPalette = [
+  { color: '#FF6B9D', pompom: '#FFC857' },
+  { color: '#4ECDC4', pompom: '#FF6B9D' },
+  { color: '#A78BFA', pompom: '#FFC857' },
+  { color: '#FFC857', pompom: '#A78BFA' },
+];
+const hatPositions = [
+  { top: '4%', left: '6%', rot: -18 },
+  { top: '6%', left: '86%', rot: 15 },
+  { top: '80%', left: '9%', rot: -10 },
+  { top: '82%', left: '84%', rot: 12 },
+];
+
+setTimeout(() => {
+  hatPositions.forEach((pos, i) => {
+    const palette = hatPalette[i % hatPalette.length];
+    const h = document.createElement('div');
+    h.className = 'hat';
+    h.style.top = pos.top;
+    h.style.left = pos.left;
+    h.style.setProperty('--rot', pos.rot + 'deg');
+    h.style.animationDelay = (i * 0.15) + 's';
+
+    const cone = document.createElement('div');
+    cone.className = 'hat-cone';
+    cone.style.setProperty('--hat-color', palette.color);
+
+    const stripes = document.createElement('div');
+    stripes.className = 'hat-stripes';
+
+    const pompom = document.createElement('div');
+    pompom.className = 'hat-pompom';
+    pompom.style.setProperty('--pompom-color', palette.pompom);
+
+    const band = document.createElement('div');
+    band.className = 'hat-band';
+
+    h.appendChild(cone);
+    h.appendChild(stripes);
+    h.appendChild(pompom);
+    h.appendChild(band);
+    hatsLayer.appendChild(h);
+  });
+}, 4400);
+
+/* =====================================================
+   BOTÓN "SIGUIENTE" Y APARICIÓN DEL MENSAJE
+   ===================================================== */
+document.getElementById('nextButton').addEventListener('click', () => {
+  document.getElementById('next-section').scrollIntoView({ behavior: 'smooth' });
+});
+
+const messageCard = document.getElementById('messageCard');
+const messageObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      messageCard.classList.add('visible');
+    }
+  });
+}, { threshold: 0.35 });
+messageObserver.observe(messageCard);
+</script>
+
+</body>
+</html>
